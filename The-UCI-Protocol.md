@@ -315,3 +315,129 @@ It is suggested to start sending `currmove`, `currmovenumber`, `currline` and `r
   This is the current line the engine is calculating.
   Sending this info depends on the value of the `UCI_ShowCurrLine` option.
 
+## Option
+
+`option name <name> type check | string default <default>`  
+`option name <name> type spin default <default> min <min> max <max>`  
+`option name <name> type combo default <default> var <var1> ...`  
+`option name <name> type button`
+
+
+This command tells the GUI which parameters can be changed in the engine.
+This should be sent once at engine startup after the "uci" and the "id" commands if they can be changed.
+One option per command.
+
+### Types
+
+- `check`
+
+  A checkbox that can either be true or false.
+
+- `spin`
+
+  A spin wheel that can be an integer in a certain range.
+
+- `combo`
+
+  A combo box that can have different predefined strings as value.
+  All values must be passed seperate with the `var` option in the same command.
+
+- `button`
+
+  A button that can be pressed to send a command to the engine.
+
+- `string`
+
+  A text field, that has a string as a value.
+  An empty string is send as `""`
+
+# Predefined engine parameters (aka options)
+
+These parameters have fixed semantics.
+Often, these parameters arent displayed by the GUI.
+Also any option prefixed by `UCI_` shouldnt be displayed by the GUI, whether defined here or not.
+
+## Hash
+
+`option name Hash type spin ...`
+
+How much memory in MB hash tables should occupy.
+Since the engine should use a very small default value,
+the GUI should change this value to a higher option with the `setoption` command first thing after receiving this option command.
+
+## NalimovPath
+
+`option name NalimovPath type string ...`
+
+This is the path to the Nalimov compressed format.
+Multiple directories can be concatenated with `;`.
+
+## NalimovCache
+
+`option name NalimovCache type spin ...`
+
+This is the size of the cache for the nalimov table bases in MB.
+
+## Ponder
+
+`option name Ponder type check ...`
+
+Engines that advertise this option are able to ponder.
+The GUI will send this whenever pondering is possible or not.
+*Note: The engine should not start pondering on its own if this is enabled,
+this option is merely a hint if pondering is to be expected at all.*
+
+## OwnBook
+
+`option name OwnBook type check ...`
+
+This means that the engine has its own book which is accessed by the engine itself.
+if this is true, the engine takes care of the opening book.
+If set to false, the engine should not access its own book.
+
+## MultiPV
+
+`option name MultiPV type spin default 1 ...`
+
+The engine supports multi best line or k-best mode.
+
+## UCI_ShowCurrLine
+
+`option name UCI_ShowCurrLine type check default false`
+
+The engine can show the current line it is calculating.
+
+## UCI_ShowRefutations
+
+`option name UCI_ShowRefutations type check default false`
+
+The engine can show a move and its refutation in a line.
+
+## UCI_LimitStrength
+
+`option name UCI_LimitStrength type chekc default false`
+
+The engine is able to limit its strength to a specific Elo number.
+This should always be implemented together with `UCI_Elo`.
+
+## UCI_Elo
+
+`option name UCI_Elo type spin ...`
+
+The engine can limit its strength in Elo within this interval.
+This should always be implemented together with `UCI_LimitStrength`
+
+## UCI_AnalyseMode
+
+`option name UCI_AnalyseMode type check ...`
+
+The engine wants to behave differently when analysing or playing a game.
+if this is set to false, the engine is playing a game.
+
+## UCI_Opponent
+
+`option name UCI_Opponent type string ...`
+
+With this, the GUI can send the name, title, elo and if the engine is playing against a human or a computer to the engine.
+REGEX: `(?'title'GM|IM|FM|WGM|WIM|none) (?'elo'[1-9][0-9]*|none) (?'type'computer|human) (?'name'[ -~]+|none)`
+More readable: `(GM | IM | FM | WGM | WIM | none) (<elo> | none) (computer | human) (<name> | none)`
